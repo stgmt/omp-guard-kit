@@ -9,6 +9,7 @@ import {
   visibleWidth,
   wrapTextWithAnsi,
 } from "@earendil-works/pi-tui";
+import { hostColumns, type PromptHost } from "../../src/shared/ui-host";
 
 interface MinimalTheme {
   fg(color: string, text: string): string;
@@ -100,7 +101,7 @@ export function createPermissionGateConfirmComponent(
   description: string,
 ) {
   return (
-    tui: { terminal: { rows: number; columns: number }; requestRender(): void },
+    tui: PromptHost,
     theme: MinimalTheme,
     _kb: unknown,
     done: (result: "allow" | "allow-session" | "deny" | "stop") => void,
@@ -188,7 +189,7 @@ export function createPermissionGateConfirmComponent(
       },
       invalidate: () => container.invalidate(),
       handleInput: (data: string) => {
-        const contentWidth = Math.max(1, tui.terminal.columns - 4);
+        const contentWidth = Math.max(1, hostColumns(tui) - 4);
         const { maxScrollOffset } = getCommandViewportState(
           command,
           contentWidth,

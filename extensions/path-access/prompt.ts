@@ -8,6 +8,7 @@ import {
   Text,
   visibleWidth,
 } from "@earendil-works/pi-tui";
+import { hostColumns, type PromptHost } from "../../src/shared/ui-host";
 
 // Grant result type from the UI prompt
 export type PromptResult =
@@ -216,7 +217,7 @@ export function createPathAccessPromptComponent(
   command?: string,
 ) {
   return (
-    tui: { terminal: { columns: number }; requestRender(): void },
+    tui: PromptHost,
     theme: {
       fg(color: string, text: string): string;
       bg(color: string, text: string): string;
@@ -227,7 +228,7 @@ export function createPathAccessPromptComponent(
   ) => {
     const options = showFileOptions ? FILE_OPTIONS : DIR_OPTIONS;
     let selectedIndex = 0;
-    let optionLayout = createOptionLayout(options, tui.terminal.columns);
+    let optionLayout = createOptionLayout(options, hostColumns(tui));
     let commandExpanded = false;
     let commandCanExpand = false;
 

@@ -1,22 +1,25 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PromptHost } from "../../src/shared/ui-host";
 import { NOOP_THEME } from "../../tests/utils/theme";
 import { createPermissionGateConfirmComponent } from "./prompt";
 
 type ConfirmResult = "allow" | "allow-session" | "deny" | "stop";
 
-function mount(command: string, description = "recursive delete") {
+function mount(
+  command: string,
+  description = "recursive delete",
+  host: PromptHost = {
+    terminal: { rows: 40, columns: 80 },
+    requestRender: vi.fn(),
+  },
+) {
   let captured: ConfirmResult | undefined;
   const done = (result: ConfirmResult) => {
     captured = result;
   };
 
-  const tui = {
-    terminal: { rows: 40, columns: 80 },
-    requestRender: vi.fn(),
-  };
-
   const component = createPermissionGateConfirmComponent(command, description)(
-    tui,
+    host,
     NOOP_THEME,
     {},
     done,
@@ -40,6 +43,16 @@ describe("createPermissionGateConfirmComponent", () => {
       component.handleInput(key);
       expect(result()).toBe("allow");
     }
+  });
+
+  it("handles keys when the host exposes size() instead of terminal", () => {
+    const { component, result } = mount("rm -rf /", "recursive delete", {
+      size: () => ({ columns: 80, rows: 40 }),
+      requestRender: vi.fn(),
+    });
+
+    expect(() => component.handleInput("y")).not.toThrow();
+    expect(result()).toBe("allow");
   });
 
   it("grants session with a", () => {

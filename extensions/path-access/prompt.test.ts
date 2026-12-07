@@ -134,6 +134,31 @@ describe("createPathAccessPromptComponent", () => {
     expect(fileRow).not.toContain("Allow file always");
   });
 
+  it("uses size() on a host without terminal", () => {
+    const done = vi.fn();
+    const prompt = createPathAccessPromptComponent(
+      "bash",
+      "/outside/secret.txt",
+      "/outside",
+      "/workspace",
+      true,
+      "cat /outside/secret.txt",
+    )(
+      { size: () => ({ columns: 48, rows: 40 }), requestRender: vi.fn() },
+      theme,
+      undefined,
+      done,
+    );
+
+    const fileRow = prompt
+      .render(48)
+      .find((line) => line.includes("Allow file this session"));
+    expect(fileRow).not.toContain("Allow file always");
+
+    prompt.handleInput?.("\r");
+    expect(done).toHaveBeenCalledWith("allow-file-once");
+  });
+
   it("keeps tab navigation linear in the compact layout", () => {
     const { done, prompt } = createPrompt();
 

@@ -1,5 +1,11 @@
 # omp-guard-kit
 
+## 0.24.1
+
+### Patch Changes
+
+- Fix the permission-gate and path-access prompts on OMP 19: read the terminal width from the host's `size()` and fall back to pi's `tui.terminal`. OMP custom views receive an `ExtensionUiHost` without `terminal`, so the prompts threw `undefined is not an object (evaluating '...terminal.columns')` on every key and could not be answered.
+
 ## 0.24.0
 
 ### Minor Changes

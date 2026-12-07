@@ -55,6 +55,33 @@ describe("createPermissionGateConfirmComponent", () => {
     expect(result()).toBe("allow");
   });
 
+  it("scrolls when the host exposes size()", () => {
+    const command = Array.from(
+      { length: 20 },
+      (_, index) => `line ${index + 1}`,
+    ).join("\n");
+    const { component, result } = mount(command, "recursive delete", {
+      size: () => ({ columns: 80, rows: 40 }),
+      requestRender: vi.fn(),
+    });
+
+    expect(() => component.handleInput("j")).not.toThrow();
+    expect(() => component.handleInput("k")).not.toThrow();
+    expect(result()).toBeUndefined();
+  });
+
+  it("allows without reading a failing host size", () => {
+    const { component, result } = mount("rm -rf /", "recursive delete", {
+      size: () => {
+        throw new Error("terminal detached");
+      },
+      requestRender: vi.fn(),
+    });
+
+    expect(() => component.handleInput("y")).not.toThrow();
+    expect(result()).toBe("allow");
+  });
+
   it("grants session with a", () => {
     const { component, result } = mount("rm -rf /");
     component.handleInput("a");

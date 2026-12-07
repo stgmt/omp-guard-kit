@@ -21,6 +21,14 @@ export interface PromptHost {
  * pi still exposes `terminal`.
  */
 export function hostColumns(host: PromptHost): number {
-  const columns = host.size?.().columns ?? host.terminal?.columns;
-  return columns === undefined ? 80 : Math.max(1, columns);
+  let columns: number | undefined;
+  try {
+    columns = typeof host.size === "function" ? host.size().columns : undefined;
+  } catch {
+    // A host that cannot report a size must not block a prompt; fall through.
+    columns = undefined;
+  }
+  columns ??= host.terminal?.columns;
+  if (columns === undefined || !Number.isFinite(columns)) return 80;
+  return Math.max(1, columns);
 }

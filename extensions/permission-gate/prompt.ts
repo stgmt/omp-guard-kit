@@ -189,36 +189,39 @@ export function createPermissionGateConfirmComponent(
       },
       invalidate: () => container.invalidate(),
       handleInput: (data: string) => {
+        if (matchesKey(data, Key.enter) || data === "y" || data === "Y") {
+          done("allow");
+          return;
+        }
+        if (data === "a" || data === "A") {
+          done("allow-session");
+          return;
+        }
+        if (matchesKey(data, Key.escape) || data === "n" || data === "N") {
+          done("deny");
+          return;
+        }
+        if (data === "s" || data === "S") {
+          done("stop");
+          return;
+        }
+
+        const up = matchesKey(data, Key.up) || data === "k";
+        const down = matchesKey(data, Key.down) || data === "j";
+        if (!up && !down) return;
+
         const contentWidth = Math.max(1, hostColumns(tui) - 4);
         const { maxScrollOffset } = getCommandViewportState(
           command,
           contentWidth,
           theme,
         );
-
-        if (matchesKey(data, Key.up) || data === "k") {
+        if (up) {
           scrollOffset = Math.max(0, scrollOffset - 1);
-          tui.requestRender();
-        } else if (matchesKey(data, Key.down) || data === "j") {
+        } else {
           scrollOffset = Math.min(maxScrollOffset, scrollOffset + 1);
-          tui.requestRender();
-        } else if (
-          matchesKey(data, Key.enter) ||
-          data === "y" ||
-          data === "Y"
-        ) {
-          done("allow");
-        } else if (data === "a" || data === "A") {
-          done("allow-session");
-        } else if (
-          matchesKey(data, Key.escape) ||
-          data === "n" ||
-          data === "N"
-        ) {
-          done("deny");
-        } else if (data === "s" || data === "S") {
-          done("stop");
         }
+        tui.requestRender();
       },
     };
   };

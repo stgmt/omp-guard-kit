@@ -1,6 +1,6 @@
 {
   "name": "omp-guard-kit",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "description": "Composable Pi and OMP guardrails with deterministic root-artifact protection.",
   "license": "MIT",
   "type": "module",

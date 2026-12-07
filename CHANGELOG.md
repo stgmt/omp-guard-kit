@@ -1,5 +1,11 @@
 # omp-guard-kit
 
+## 0.24.2
+
+### Patch Changes
+
+- Harden the OMP prompt host path: allow/deny/stop keys no longer read the terminal width first, and `hostColumns()` tolerates a `size()` that throws, returns no object, or reports a non-finite width. A broken host can no longer leave the dangerous-command dialog unanswerable.
+
 ## 0.24.1
 
 ### Patch Changes
